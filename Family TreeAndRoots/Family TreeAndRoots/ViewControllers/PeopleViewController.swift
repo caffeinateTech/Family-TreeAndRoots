@@ -179,6 +179,51 @@ class PeopleViewController: NSViewController {
   @objc private func searchPeople() {
     print("Search people")
   }
+  
+  @objc private func showUserProfile() {
+    let profileVC = UserProfileViewController()
+    presentAsSheet(profileVC)
+  }
+  
+  @objc private func signOut() {
+    let alert = NSAlert()
+    alert.messageText = "Sign Out"
+    alert.informativeText = "Are you sure you want to sign out?"
+    alert.alertStyle = .warning
+    alert.addButton(withTitle: "Sign Out")
+    alert.addButton(withTitle: "Cancel")
+    
+    let response = alert.runModal()
+    if response == .alertFirstButtonReturn {
+      // Perform sign out
+      AuthenticationManager.shared.signOut()
+      
+      // Show welcome screen as overlay
+      guard let window = view.window,
+            let mainVC = window.contentViewController else { return }
+      
+      let welcomeVC = WelcomeViewController()
+      welcomeVC.onAuthenticationComplete = { [weak mainVC] in
+        // After re-authentication, show profile creation if needed
+        if !AuthenticationManager.shared.hasOwnerProfile {
+          let profileVC = CreateProfileViewController()
+          profileVC.onProfileComplete = {
+            mainVC?.dismiss(profileVC)
+          }
+          mainVC?.dismiss(welcomeVC)
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            mainVC?.presentAsSheet(profileVC)
+          }
+        } else {
+          mainVC?.dismiss(welcomeVC)
+        }
+      }
+      
+      mainVC.presentAsSheet(welcomeVC)
+      
+      print("✓ Signed out successfully")
+    }
+  }
 }
 
 // MARK: - NSTableViewDataSource
@@ -352,6 +397,26 @@ extension PeopleViewController: NSToolbarDelegate {
       item.searchField.action = #selector(searchPeople)
       return item
       
+    case "userProfile":
+      let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+      item.label = "Profile"
+      item.paletteLabel = "User Profile"
+      item.toolTip = "View and edit your profile"
+      item.image = NSImage(systemSymbolName: "person.circle", accessibilityDescription: "Profile")
+      item.target = self
+      item.action = #selector(showUserProfile)
+      return item
+      
+    case "signOut":
+      let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+      item.label = "Sign Out"
+      item.paletteLabel = "Sign Out"
+      item.toolTip = "Sign out of your account"
+      item.image = NSImage(systemSymbolName: "rectangle.portrait.and.arrow.right", accessibilityDescription: "Sign Out")
+      item.target = self
+      item.action = #selector(signOut)
+      return item
+      
     default:
       return nil
     }
@@ -364,7 +429,11 @@ extension PeopleViewController: NSToolbarDelegate {
       NSToolbarItem.Identifier("treeView"),
       NSToolbarItem.Identifier("listView"),
       .flexibleSpace,
-      NSToolbarItem.Identifier("search")
+      NSToolbarItem.Identifier("search"),
+      .space,
+      NSToolbarItem.Identifier("userProfile"),
+      .space,
+      NSToolbarItem.Identifier("signOut")
     ]
   }
   

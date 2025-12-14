@@ -24,12 +24,14 @@ class AddPersonViewController: NSViewController {
   @IBOutlet weak var birthDatePicker: NSDatePicker!
   @IBOutlet weak var addressField: NSTextField!
   @IBOutlet weak var photoAlbumCollectionView: NSCollectionView!
+  @IBOutlet weak var relationshipPopUpButton: NSPopUpButton!
   
   // MARK: - Properties
   weak var delegate: AddPersonDelegate?
   
   private var mainPhotoURL: URL?
   private var albumPhotoURLs: [URL] = []
+  private var selectedRelationship: RelationshipType = .other
   
   // MARK: - Lifecycle
   override func viewDidLoad() {
@@ -61,16 +63,43 @@ class AddPersonViewController: NSViewController {
   
   private func setupUI() {
     // Set preferred window size
-    preferredContentSize = NSSize(width: 600, height: 700)
+    preferredContentSize = NSSize(width: 700, height: 750)
     
-    // Add placeholder text to fields
-    firstNameField.placeholderString = "First Name"
-    lastNameField.placeholderString = "Last Name"
-    phoneField.placeholderString = "Phone Number"
-    emailField.placeholderString = "Email Address"
-    cityField.placeholderString = "City"
-    countryField.placeholderString = "Country"
-    self.addressField.placeholderString = "Address"
+    // Configure placeholder strings
+    firstNameField?.placeholderString = "First Name"
+    lastNameField?.placeholderString = "Last Name"
+    phoneField?.placeholderString = "Phone Number"
+    emailField?.placeholderString = "Email Address"
+    cityField?.placeholderString = "City"
+    countryField?.placeholderString = "Country"
+    addressField?.placeholderString = "Full Address"
+    
+    setupRelationshipDropdown()
+  }
+  
+  private func setupRelationshipDropdown() {
+    // Clear existing items
+    relationshipPopUpButton?.removeAllItems()
+    
+    // Add all relationship types
+    relationshipPopUpButton?.addItems(withTitles: RelationshipType.allDisplayNames)
+    
+    // Select "Other Relative" by default
+    if let index = RelationshipType.allCases.firstIndex(of: .other) {
+      relationshipPopUpButton?.selectItem(at: index)
+    }
+    
+    // Set action
+    relationshipPopUpButton?.target = self
+    relationshipPopUpButton?.action = #selector(relationshipChanged(_:))
+  }
+  
+  @objc private func relationshipChanged(_ sender: NSPopUpButton) {
+    let index = sender.indexOfSelectedItem
+    if index >= 0 && index < RelationshipType.allCases.count {
+      selectedRelationship = RelationshipType.allCases[index]
+      print("📋 Selected relationship: \(selectedRelationship.displayName)")
+    }
   }
   
   // MARK: - Actions (Add these as IBActions in your XIB)
@@ -132,6 +161,10 @@ class AddPersonViewController: NSViewController {
       mainPhotoURL: mainPhotoURL,
       photoAlbum: albumPhotoURLs
     )
+    
+    // Note: selectedRelationship will be used when linking this person to the family tree
+    // For now, just creating the person record
+    print("📋 Creating person with relationship type: \(selectedRelationship.displayName)")
     
     delegate?.addPersonViewController(self, didCreatePerson: person)
     dismiss(self)

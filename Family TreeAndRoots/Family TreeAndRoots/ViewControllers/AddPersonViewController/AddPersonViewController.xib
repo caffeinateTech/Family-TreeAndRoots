@@ -17,6 +17,7 @@
                 <outlet property="mainPhotoImageView" destination="rCU-Tj-6C2" id="h7y-Tz-q2T"/>
                 <outlet property="phoneField" destination="Ita-n4-lFR" id="Nlb-X8-7nE"/>
                 <outlet property="photoAlbumCollectionView" destination="nCB-fo-7BD" id="BzS-XN-NK7"/>
+                <outlet property="relationshipPopUpButton" destination="dZR-Lh-AxD" id="gM1-uY-Jm3"/>
                 <outlet property="view" destination="Hz6-mo-xeY" id="0bl-1N-x8E"/>
             </connections>
         </customObject>
@@ -185,6 +186,21 @@ Gw
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                     </datePickerCell>
                 </datePicker>
+                <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dZR-Lh-AxD">
+                    <rect key="frame" x="187" y="167" width="78" height="25"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <popUpButtonCell key="cell" type="push" title="Item 1" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="4Mh-zv-VRw" id="EJT-HU-vEo">
+                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="menu"/>
+                        <menu key="menu" id="ova-yv-CKf">
+                            <items>
+                                <menuItem title="Item 1" state="on" id="4Mh-zv-VRw"/>
+                                <menuItem title="Item 2" id="BfZ-Cm-FAJ"/>
+                                <menuItem title="Item 3" id="I8h-4K-KFa"/>
+                            </items>
+                        </menu>
+                    </popUpButtonCell>
+                </popUpButton>
             </subviews>
             <constraints>
                 <constraint firstItem="rCU-Tj-6C2" firstAttribute="centerX" secondItem="Hz6-mo-xeY" secondAttribute="centerX" id="7oN-WE-3Lx"/>

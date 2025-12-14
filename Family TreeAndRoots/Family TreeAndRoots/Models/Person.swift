@@ -21,6 +21,7 @@ struct Person: Identifiable, Codable {
   var country: String
   var address: String
   var dateOfBirth: String
+  var isOwner: Bool
 
   // MARK: - Photo Management
   var mainPhotoURL: URL?
@@ -62,6 +63,7 @@ struct Person: Identifiable, Codable {
     country: String = "",
     address: String = "",
     dateOfBirth: String = "",
+    isOwner: Bool = false,
     mainPhotoURL: URL? = nil,
     photoAlbum: [URL] = [],
     parentIDs: [UUID] = [],
@@ -84,6 +86,7 @@ struct Person: Identifiable, Codable {
     self.country = country
     self.address = address
     self.dateOfBirth = dateOfBirth
+    self.isOwner = isOwner
     self.mainPhotoURL = mainPhotoURL
     self.photoAlbum = photoAlbum
     self.parentIDs = parentIDs
